@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a kitchen in Twice Baked</title>
+<meta name="description" content="A friend invited you to cook with them in Twice Baked, a co-op cooking game for iPhone. Joining is free.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="You're invited to cook in Twice Baked!">
+<meta property="og:description" content="Tap to join your friend's kitchen. Free on iPhone.">
+<meta property="og:image" content="https://johnward12.github.io/twice-baked/img/cook-together.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .join { max-width: 520px; margin: 0 auto; padding: 0 20px 48px; }
+  .join .brand { padding: 16px 0; }
+  .join .shot { display: block; width: 100%; aspect-ratio: 2; border-radius: 16px; }
+  .join h1 { font: 800 clamp(1.9rem, 8vw, 2.5rem)/1.1 "Sniglet", sans-serif; margin: 24px 0 8px; text-wrap: balance; }
+  .join .lead { margin: 0 0 20px; }
+  .code { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--card); border-radius: 16px; padding: 12px 20px; margin: 0 0 24px; }
+  .code span { color: var(--muted); }
+  .code b { font: 800 2rem/1.2 "Sniglet", sans-serif; letter-spacing: 0.08em; -webkit-user-select: all; user-select: all; }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { margin: 0 0 20px; }
+  .steps p { margin: 0 0 8px; font-weight: 700; }
+  .join .button { display: block; text-align: center; font-size: 1.1rem; padding: 16px 20px; }
+  .join .button.second { background: none; color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+  .join .small { margin: 24px 0 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="join">
+  <a class="brand" href="../"><img src="../img/icon.png" alt="" width="40" height="40">Twice Baked</a>
+  <img class="shot" id="shot" src="kitchen.jpg" width="1070" height="535" alt="Two chefs cooking soup together in the Sunny Café">
+  <h1 id="title">A friend wants to cook with you!</h1>
+  <p class="lead" id="lead">Twice Baked is a co-op cooking game for iPhone. Joining your friend is free.</p>
+
+  <div id="invite" hidden>
+    <p class="code"><span>Room code</span><b id="code"></b></p>
+    <ol class="steps" id="steps">
+      <li>
+        <p>1. Get the game</p>
+        <a class="button" id="store" href="https://apps.apple.com/app/id6827753072">Free on the App Store</a>
+      </li>
+      <li>
+        <p>2. Come back here and jump in</p>
+        <a class="button second" id="open" href="twicebaked://join/">Join the kitchen</a>
+      </li>
+    </ol>
+    <p class="small" id="help">Button not working? Update Twice Baked in the App Store, or open the game, tap <b>Cook Together</b> and type the code. Your friend has to keep their kitchen open until you're in.</p>
+    <p class="small" id="elsewhere" hidden>Twice Baked is an iPhone game, so open this link on your iPhone to join.</p>
+  </div>
+  <p id="nocode"><a class="button" href="https://apps.apple.com/app/id6827753072">Get it free on the App Store</a></p>
+</main>
+<script>
+{
+  // The same addresses as Scripts/Core/InviteLink.cs in the game.
+  const query = new URLSearchParams(location.search);
+  const cookOff = query.has("cookoff");
+  const code = (query.get("cookoff") || query.get("kitchen") || "").toUpperCase();
+  const get = id => document.getElementById(id);
+  if (/^[A-Z0-9]{4,12}$/.test(code)) {
+    if (cookOff) {
+      get("title").textContent = "You're invited to a Cook-Off!";
+      get("lead").textContent = "Race your friends in rival kitchens and prank them as you go. Joining is free on iPhone.";
+      get("shot").src = "cookoff.jpg";
+      get("shot").alt = "A Cook-Off: two teams race, and a rat has been dropped into the kitchen";
+      get("open").textContent = "Join the Cook-Off";
+    }
+    get("code").textContent = code;
+    get("open").href = "twicebaked://join/?" + (cookOff ? "cookoff" : "kitchen") + "=" + code;
+    get("invite").hidden = false;
+    get("nocode").hidden = true;
+    // Back from the App Store, joining is the next thing to do.
+    get("store").addEventListener("click", () => {
+      get("store").classList.add("second");
+      get("open").classList.remove("second");
+    });
+    const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (!iPhone) {
+      get("steps").hidden = get("help").hidden = true;
+      get("elsewhere").hidden = false;
+    }
+  }
+}
+</script>
+</body>
+</html>
